@@ -2,11 +2,13 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const outputDirectory = join(root, "apps/website/dist");
+// What `cf deploy --prebuilt` uploads.
+const outputDirectory = join(root, "apps/website/.cloudflare/output");
 const sensitiveName = /(SECRET|PASSWORD|TOKEN|PRIVATE_KEY|API_KEY)/i;
 const dotenvNames = new Set([".env", ".env.local", ".dev.vars"]);
 
 const ignoredSourceDirectories = new Set([
+  ".cloudflare",
   ".git",
   ".wrangler",
   "dist",
@@ -73,7 +75,7 @@ for (const path of await walk(outputDirectory)) {
   const contents = await readFile(path);
   const text = contents.toString("utf8");
   const outputPath = relative(outputDirectory, path);
-  const isRenderedDocumentation = outputPath.startsWith("client/docs/");
+  const isRenderedDocumentation = outputPath.startsWith("v1/workers/default/assets/docs/");
   if (
     !path.endsWith(".md") &&
     !isRenderedDocumentation &&
