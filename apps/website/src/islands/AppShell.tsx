@@ -17,7 +17,7 @@ import { PricingGrid, useCheckout } from "@/components/payments/polar";
 import { Button } from "@/components/ui/button";
 import { ThemeProvider } from "@/components/theme";
 import { authClient } from "@/lib/auth-client";
-import { ConvexRealtimeDemo } from "./ConvexRealtimeDemo";
+import { ConvexRealtimeDemo } from "../demo/ConvexRealtimeDemo";
 
 const convexUrl = import.meta.env.PUBLIC_CONVEX_URL;
 const convexClient = convexUrl ? new ConvexReactClient(convexUrl) : null;
