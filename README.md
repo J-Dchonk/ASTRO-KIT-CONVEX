@@ -11,6 +11,18 @@ Cloudflare owns the frontend worker and static assets. Convex is the only applic
 
 Marketing pages are pre-rendered. `/app` mounts one client-side React root with `ConvexBetterAuthProvider`; it calls Convex directly with native hooks. `/api/auth/*` forwards same-origin auth traffic to the Better Auth routes registered in Convex.
 
+## Start a new project
+
+Copy the kit into a new repository, then rename it and remove the kit's demo and `/docs` pages:
+
+```bash
+pnpm install
+pnpm kit:init my-project          # lists the changes
+pnpm kit:init my-project --yes    # applies them, then rebuilds
+```
+
+The tutorials move to `docs/guides/`; sign-in, billing and the database stay. Run it once, in the new repository only.
+
 ## Setup
 
 ```bash
