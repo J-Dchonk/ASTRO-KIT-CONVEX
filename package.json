@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "kit:init": "node scripts/kit-init.mjs",
     "setup": "pnpm install && pnpm --filter @repo/backend run setup",
     "dev:website": "pnpm --filter jd-astro-convex-site run dev",
-    "deploy:website": "pnpm run validate:production-env && pnpm --filter jd-astro-convex-site run deploy",
+    "deploy:website": "pnpm run validate:production-env && pnpm --filter jd-astro-convex-site run build && pnpm run validate:production-build && pnpm --filter jd-astro-convex-site run deploy",
     "dev:backend": "pnpm --filter @repo/backend run dev",
     "deploy:backend": "pnpm --filter @repo/backend run deploy",
     "dev": "pnpm --parallel --filter jd-astro-convex-site --filter @repo/backend run dev",

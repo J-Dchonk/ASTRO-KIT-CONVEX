@@ -5,11 +5,23 @@ A multi-page Astro starter for marketing sites and small authenticated applicati
 ## Architecture
 
 - `apps/website` (`jd-astro-convex-site`): Astro pages, React islands, static assets, the same-origin Better Auth bridge, and the Cloudflare frontend.
-- `packages/backend` (`@repo/backend`): Convex schema, queries, mutations, actions, HTTP Actions, Better Auth component, and Polar component.
+- `packages/backend` (`@repo/backend`): Convex schema, queries, mutations, actions, HTTP Actions, Better Auth component, and Stripe component.
 
 Cloudflare owns the frontend worker and static assets. Convex is the only application database and backend platform in this variant.
 
 Marketing pages are pre-rendered. `/app` mounts one client-side React root with `ConvexBetterAuthProvider`; it calls Convex directly with native hooks. `/api/auth/*` forwards same-origin auth traffic to the Better Auth routes registered in Convex.
+
+## Start a new project
+
+Copy the kit into a new repository, then rename it and remove the kit's demo and `/docs` pages:
+
+```bash
+pnpm install
+pnpm kit:init my-project          # lists the changes
+pnpm kit:init my-project --yes    # applies them, then rebuilds
+```
+
+The tutorials move to `docs/guides/`; sign-in, billing and the database stay. Run it once, in the new repository only.
 
 ## Setup
 
@@ -18,7 +30,7 @@ pnpm run setup
 pnpm skills:sync
 ```
 
-This installs dependencies, configures a local Convex development deployment, and creates the frontend `.env.local` with local Convex URLs when it does not already exist. Existing local environment files are never overwritten. Local loopback URLs are never used by a production build.
+This installs dependencies, verifies that a Convex Cloud development deployment is configured, and creates the frontend `.env.local` with its public Convex URLs when the file does not already exist. Existing local environment files are never overwritten. Local Convex deployments and loopback URLs are rejected. Connect a deployment first with the command in [`getting-started.md`](apps/website/public/docs/getting-started.md).
 
 ## Development
 

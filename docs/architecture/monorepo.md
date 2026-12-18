@@ -8,7 +8,7 @@
 
 ## Convex backend
 
-`packages/backend` is the Convex project published inside the workspace as `@repo/backend`. It owns application data, queries, mutations, actions, HTTP Actions, Better Auth persistence, Polar webhook synchronization, and future scheduled work.
+`packages/backend` is the Convex project published inside the workspace as `@repo/backend`. It owns application data, queries, mutations, actions, HTTP Actions, Better Auth persistence, Stripe webhook synchronization, and future scheduled work.
 
 Public marketing and documentation pages are pre-rendered. Each `/app` page mounts one React root containing `ConvexBetterAuthProvider`; native Convex hooks read and write data without a query cache adapter. Convex functions enforce identity on the backend. The server route `/api/auth/*` forwards same-origin Better Auth traffic to the routes registered in Convex.
 
