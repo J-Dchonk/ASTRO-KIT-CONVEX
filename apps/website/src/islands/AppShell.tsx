@@ -4,6 +4,7 @@ import {
   AuthLoading,
   ConvexReactClient,
   Unauthenticated,
+  useAction,
   useQuery,
 } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
@@ -13,7 +14,8 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { GoogleLogin } from "@/components/auth/google-login";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { PricingGrid, useCheckout } from "@/components/payments/polar";
+import { planNames, type BillingPlanName } from "@/components/billing/plans";
+import { PricingCard } from "@/components/billing/pricing-card";
 import { Button } from "@/components/ui/button";
 import { ThemeProvider } from "@/components/theme";
 import { authClient } from "@/lib/auth-client";
@@ -22,12 +24,10 @@ import { ConvexRealtimeDemo } from "../demo/ConvexRealtimeDemo";
 const convexUrl = import.meta.env.PUBLIC_CONVEX_URL;
 const convexClient = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
-type AppPage = "dashboard" | "subscriptions" | "checkout-success";
+type AppPage = "dashboard" | "billing" | "checkout-success";
 
 interface AppShellProps {
   page: AppPage;
-  checkoutId?: string;
-  checkoutIdError?: string;
 }
 
 interface ErrorBoundaryProps {
@@ -60,37 +60,63 @@ function LoadingScreen() {
 
 function Dashboard() {
   return (
-    <div>
+    <div className="space-y-4">
       <p>Bienvenue dans votre espace.</p>
+      <a href="/app/billing" className="text-sm font-medium text-primary underline-offset-4 hover:underline">Gérer mon abonnement</a>
       <ConvexRealtimeDemo />
     </div>
   );
 }
 
-function Subscriptions() {
-  const products = useQuery(api.billing.listAllProducts, {});
+function Billing() {
   const subscription = useQuery(api.billing.getCurrentSubscription, {});
-  const { redirectToCheckout, isCheckoutPending, checkoutError } = useCheckout();
+  const generateCheckoutLink = useAction(api.billing.generateCheckoutLink);
+  const [isPending, setIsPending] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string>();
 
-  if (products === undefined || subscription === undefined) {
+  if (subscription === undefined) {
     return <LoadingScreen />;
   }
+
+  const subscribe = async (plan: BillingPlanName) => {
+    setIsPending(true);
+    setCheckoutError(undefined);
+    try {
+      const { url } = await generateCheckoutLink({ plan });
+      window.location.assign(url);
+    } catch (caught) {
+      setCheckoutError(caught instanceof Error ? caught.message : "Le paiement n’a pas pu être ouvert.");
+      setIsPending(false);
+    }
+  };
+
+  const manage = () => {
+    setIsPending(true);
+    window.location.assign("/app/billing/portal");
+  };
 
   return (
     <div className="container mx-auto py-8">
       <div className="mb-8 text-center">
         <h1 className="mb-4 text-3xl font-bold">Choisissez votre offre</h1>
-        <p className="text-muted-foreground">Sélectionnez l’offre adaptée à vos besoins</p>
+        <p className="text-muted-foreground">Paiement sécurisé par Stripe, résiliable à tout moment.</p>
       </div>
       {checkoutError ? (
         <p className="mb-6 text-center text-sm text-destructive">{checkoutError}</p>
       ) : null}
-      <PricingGrid
-        products={products}
-        subscription={subscription}
-        onCheckout={redirectToCheckout}
-        isCheckoutPending={isCheckoutPending}
-      />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {planNames.map((plan) => (
+          <PricingCard
+            key={plan}
+            plan={plan}
+            currentPlan={subscription?.plan ?? null}
+            status={subscription?.status ?? null}
+            onSubscribe={() => void subscribe(plan)}
+            onManage={manage}
+            isPending={isPending}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -107,14 +133,16 @@ function CheckoutError({ message }: { message: string }) {
           <p className="text-lg text-muted-foreground">{message}</p>
         </div>
         <Button asChild size="lg">
-          <a href="/app/polar/subscriptions">Retour aux offres</a>
+          <a href="/app/billing">Retour aux offres</a>
         </Button>
       </div>
     </div>
   );
 }
 
-function CheckoutSuccess({ checkoutId }: { checkoutId: string }) {
+// Stripe sends the customer here after Checkout. The reactive query switches
+// to success only once the signed webhook has stored the subscription.
+function CheckoutSuccess() {
   const subscription = useQuery(api.billing.getCurrentSubscription, {});
   const status = subscription === undefined || subscription === null ? "processing" : "success";
 
@@ -135,7 +163,7 @@ function CheckoutSuccess({ checkoutId }: { checkoutId: string }) {
           <p className="mx-auto max-w-md text-lg leading-relaxed text-muted-foreground">
             {status === "success"
               ? "Votre abonnement a bien été activé."
-              : "Nous vérifions les détails du paiement. Cela peut prendre quelques instants…"}
+              : "Nous attendons la confirmation de Stripe. Cela peut prendre quelques instants…"}
           </p>
         </div>
         {status === "success" ? (
@@ -143,22 +171,15 @@ function CheckoutSuccess({ checkoutId }: { checkoutId: string }) {
             <a href="/app">Continuer vers le tableau de bord</a>
           </Button>
         ) : null}
-        <p className="pt-8 text-sm text-muted-foreground">
-          Identifiant de transaction :{" "}
-          <span className="font-mono text-foreground">{checkoutId.slice(-8)}</span>
-        </p>
       </div>
     </div>
   );
 }
 
-function PageContent({ page, checkoutId, checkoutIdError }: AppShellProps) {
+function PageContent({ page }: AppShellProps) {
   if (page === "dashboard") return <Dashboard />;
-  if (page === "subscriptions") return <Subscriptions />;
-  if (checkoutIdError || !checkoutId) {
-    return <CheckoutError message={checkoutIdError ?? "Identifiant de checkout absent."} />;
-  }
-  return <CheckoutSuccess checkoutId={checkoutId} />;
+  if (page === "billing") return <Billing />;
+  return <CheckoutSuccess />;
 }
 
 function AuthenticatedApplication(props: AppShellProps) {

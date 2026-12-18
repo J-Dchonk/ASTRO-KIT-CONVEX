@@ -20,7 +20,7 @@ const navigationItems: NavigationItem[] = [
   {
     name: "Abonnement",
     icon: CreditCard,
-    href: "/app/polar/subscriptions",
+    href: "/app/billing",
   },
 ];
 

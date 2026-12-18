@@ -5,7 +5,7 @@ A multi-page Astro starter for marketing sites and small authenticated applicati
 ## Architecture
 
 - `apps/website` (`jd-astro-convex-site`): Astro pages, React islands, static assets, the same-origin Better Auth bridge, and the Cloudflare frontend.
-- `packages/backend` (`@repo/backend`): Convex schema, queries, mutations, actions, HTTP Actions, Better Auth component, and Polar component.
+- `packages/backend` (`@repo/backend`): Convex schema, queries, mutations, actions, HTTP Actions, Better Auth component, and Stripe component.
 
 Cloudflare owns the frontend worker and static assets. Convex is the only application database and backend platform in this variant.
 

@@ -5,7 +5,7 @@
 The workspace has two runtime boundaries:
 
 - `apps/website` runs Astro on Cloudflare Workers.
-- `packages/backend` runs the Convex database, functions, Better Auth, and Polar integration.
+- `packages/backend` runs the Convex database, functions, Better Auth, and Stripe integration.
 
 Public pages are pre-rendered and request no authentication session. The private `/app` route mounts one React island with Better Auth and a native Convex client before it renders private data.
 
@@ -55,7 +55,7 @@ Continue with these guides:
 
 1. [Convex](/docs/convex) for the data model and function architecture.
 2. [Authentication](/docs/authentication) for Better Auth and Google OAuth.
-3. [Polar](/docs/polar) for products, checkout, and webhooks.
+3. [Stripe](/docs/stripe) for plans, checkout, and webhooks.
 4. [Environments](/docs/environments) before creating any cloud deployment.
 
 ## Validate a change

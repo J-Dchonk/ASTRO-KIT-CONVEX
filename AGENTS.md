@@ -9,13 +9,17 @@ Use `staging` as the integration branch. Start feature branches from the latest 
 This is a pnpm monorepo with two intentional boundaries:
 
 - `apps/website`: `jd-astro-convex-site`, the Astro frontend deployed on Cloudflare. It owns pages, layouts, static marketing content, React islands, the same-origin Better Auth bridge, and the billing UI.
-- `packages/backend`: `@repo/backend`, the Convex backend. It owns the database, queries, mutations, actions, HTTP Actions, Better Auth persistence, Polar synchronization, and scheduled or asynchronous backend work.
+- `packages/backend`: `@repo/backend`, the Convex backend. It owns the database, queries, mutations, actions, HTTP Actions, Better Auth persistence, Stripe synchronization, and scheduled or asynchronous backend work.
 
 Marketing pages are pre-rendered by default. Hydrate React only for interaction. `/app` uses one React root with `ConvexBetterAuthProvider` and native `convex/react` hooks. Do not add an Astro backend hop in front of ordinary Convex queries, mutations, or actions. Keep validation, authorization, and abuse controls in each relevant Convex function.
 
 Demo and example files are intentional teaching/reference material in the template. Do not remove them unless explicitly requested.
 
 Downstream applications created from this template may remove demo UI and examples once equivalent production implementations exist.
+
+## Billing
+
+Stripe through its official integration: the `@convex-dev/stripe` component, used in `packages/backend/convex/billing.ts`. Never write a custom Stripe webhook or store card data. Access is granted from the subscription stored by the signed webhook, never from a Checkout redirect. Plans are linked to Stripe prices by lookup key in `billingPlans` in `packages/backend/convex/billing.ts`. See `apps/website/public/docs/stripe.md`.
 
 ## Commands
 

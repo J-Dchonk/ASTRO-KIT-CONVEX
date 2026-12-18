@@ -2,7 +2,7 @@
 
 ## Responsibility
 
-The `jd-astro-convex-site` Worker serves pre-rendered Astro pages, static assets, the Better Auth bridge, and the Polar portal endpoint. Convex owns the database and backend functions.
+The `jd-astro-convex-site` Worker serves pre-rendered Astro pages, static assets, the Better Auth bridge, and the Stripe Billing Portal endpoint. Convex owns the database and backend functions.
 
 Public pages do not create a Convex client. `/app` creates one authenticated client inside `AppShell`. Better Auth traffic stays under `/api/auth/*`.
 
