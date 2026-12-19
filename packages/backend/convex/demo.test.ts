@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import betterAuthTest from "@convex-dev/better-auth/test";
-import polarTest from "@convex-dev/polar/test";
+import stripeTest from "@convex-dev/stripe/test";
 import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
 import { api, components } from "./_generated/api";
@@ -11,7 +11,7 @@ const modules = import.meta.glob("./**/*.ts");
 function createTestBackend() {
   const backend = convexTest(schema, modules);
   betterAuthTest.register(backend);
-  polarTest.register(backend);
+  stripeTest.register(backend);
   return backend;
 }
 
@@ -100,7 +100,7 @@ describe("billing authorization", () => {
   it("rejects checkout creation without an authenticated user", async () => {
     const backend = createTestBackend();
     await expect(
-      backend.action(api.billing.generateCheckoutLink, { productId: "test" }),
+      backend.action(api.billing.generateCheckoutLink, { plan: "pro" }),
     ).rejects.toThrow("Unauthenticated");
   });
 });
