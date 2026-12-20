@@ -53,17 +53,16 @@ async function createAuthenticatedUser(
 }
 
 describe("realtime notes", () => {
-  it("rejects unauthenticated reads", async () => {
+  it("rejects anonymous note reads, writes and checkout", async () => {
     const backend = createTestBackend();
     await expect(backend.query(api.demo.listNotes, {})).rejects.toThrow(
       "Unauthenticated",
     );
-  });
-
-  it("rejects unauthenticated writes", async () => {
-    const backend = createTestBackend();
     await expect(
       backend.mutation(api.demo.addNote, { text: "Bonjour" }),
+    ).rejects.toThrow("Unauthenticated");
+    await expect(
+      backend.action(api.billing.generateCheckoutLink, { plan: "pro" }),
     ).rejects.toThrow("Unauthenticated");
   });
 
@@ -93,14 +92,5 @@ describe("realtime notes", () => {
     await expect(
       user.mutation(api.demo.addNote, { text: "x".repeat(161) }),
     ).rejects.toThrow("between 1 and 160");
-  });
-});
-
-describe("billing authorization", () => {
-  it("rejects checkout creation without an authenticated user", async () => {
-    const backend = createTestBackend();
-    await expect(
-      backend.action(api.billing.generateCheckoutLink, { plan: "pro" }),
-    ).rejects.toThrow("Unauthenticated");
   });
 });

@@ -70,16 +70,13 @@ describe("Astro Better Auth bridge", () => {
     expect(new TextDecoder().decode(call?.init?.body as ArrayBuffer)).toBe("{}");
   });
 
-  it("rejects the Convex cloud API URL in place of the HTTP site URL", async () => {
+  it("fails closed on misconfiguration and hides upstream errors", async () => {
     await expect(
       forwardAuthRequest(
         new Request("https://astro-kit.example/api/auth/get-session"),
         "https://deployment.convex.cloud",
       ),
     ).rejects.toThrow("HTTPS Convex Site URL");
-  });
-
-  it("returns a safe gateway error when the Convex auth route is unavailable", async () => {
     const response = await forwardAuthRequest(
       new Request("https://astro-kit.example/api/auth/get-session"),
       "https://deployment.convex.site",
