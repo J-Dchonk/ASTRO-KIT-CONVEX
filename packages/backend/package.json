@@ -28,10 +28,10 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "5.0.0",
-    "@types/node": "^22.18.12",
-    "convex-test": "0.0.69",
+    "@types/node": "^22.20.8",
+    "convex-test": "0.0.76",
     "typescript": "6.0.3",
-    "vite": "8.3.7",
+    "vite": "8.4.4",
     "vitest": "^4.1.12"
   }
 }
